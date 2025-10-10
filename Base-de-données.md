@@ -596,33 +596,45 @@ BEGIN
 END;
 $ language 'plpgsql';
 
--- Application sur toutes les tables avec updated_at
-CREATE TRIGGER update_users_updated_at BEFORE UPDATE ON users FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
-CREATE TRIGGER update_businesses_updated_at BEFORE UPDATE ON businesses FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
-CREATE TRIGGER update_queue_entries_updated_at BEFORE UPDATE ON queue_entries FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
-CREATE TRIGGER update_subscription_plans_updated_at BEFORE UPDATE ON subscription_plans FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
-
--- Recalcul automatique des positions par business
+-- ==========================================
+-- TRIGGER 1 : Recalcul automatique des positions
+-- ==========================================
 CREATE OR REPLACE FUNCTION recalculate_queue_positions()
-RETURNS TRIGGER AS $
+RETURNS TRIGGER AS $$
 BEGIN
+    -- Recalculer les positions pour le business concerné
     UPDATE queue_entries
-    SET position = new_position
+    SET position = subquery.new_position
     FROM (
-        SELECT id, ROW_NUMBER() OVER (ORDER BY created_at) as new_position
+        SELECT 
+            id, 
+            ROW_NUMBER() OVER (ORDER BY created_at ASC) as new_position
         FROM queue_entries
         WHERE BusinessId = COALESCE(NEW.BusinessId, OLD.BusinessId)
-        AND status = 'waiting'
-    ) AS positioned
-    WHERE queue_entries.id = positioned.id;
+          AND status = 'waiting'
+    ) AS subquery
+    WHERE queue_entries.id = subquery.id;
 
     RETURN COALESCE(NEW, OLD);
 END;
-$ language 'plpgsql';
+$$ LANGUAGE plpgsql;
 
-CREATE TRIGGER recalculate_positions_after_change
-    AFTER UPDATE OF status OR DELETE ON queue_entries
-    FOR EACH ROW EXECUTE FUNCTION recalculate_queue_positions();
+-- Appliquer le trigger sur INSERT, UPDATE de status, et DELETE
+CREATE TRIGGER recalculate_positions_on_insert
+    AFTER INSERT ON queue_entries
+    FOR EACH ROW
+    EXECUTE FUNCTION recalculate_queue_positions();
+
+CREATE TRIGGER recalculate_positions_on_status_update
+    AFTER UPDATE OF status ON queue_entries
+    FOR EACH ROW
+    WHEN (OLD.status IS DISTINCT FROM NEW.status)
+    EXECUTE FUNCTION recalculate_queue_positions();
+
+CREATE TRIGGER recalculate_positions_on_delete
+    AFTER DELETE ON queue_entries
+    FOR EACH ROW
+    EXECUTE FUNCTION recalculate_queue_positions();
 
 -- Contrainte pour limiter les business selon le plan
 CREATE OR REPLACE FUNCTION validate_business_count_on_plan_change()
