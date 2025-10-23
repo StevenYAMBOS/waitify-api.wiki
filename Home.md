@@ -1,23 +1,3 @@
-# Waitify API
-
-<div align="center">
-
-[![Go](https://img.shields.io/badge/Go-%2300ADD8.svg?logo=go&logoColor=white)](#)
-[![Postgres](https://img.shields.io/badge/Postgres-%23316192.svg?logo=postgresql&logoColor=white)](#)
-[![Docker](https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=fff)](#)
-[![AWS](https://img.shields.io/badge/AWS-%23FF9900.svg?logo=amazon-aws&logoColor=white)](#)
-[![Google Cloud](https://img.shields.io/badge/Google%20Cloud-%234285F4.svg?logo=google-cloud&logoColor=white)](#)
-[![DigitalOcean](https://img.shields.io/badge/DigitalOcean-%230167ff.svg?logo=digitalOcean&logoColor=white)](#)
-[![Stripe](https://img.shields.io/badge/Stripe-5851DD?logo=stripe&logoColor=fff)](#)
-
-<h3>Système de file d'attente virtuelle par QR code pour commerçants</h3>
-
-API REST sécurisée gérant l'authentification, les queues temps réel et la facturation automatique.
-
-[Demo](https://waitify.fr) · [Documentation](https://github.com/StevenYAMBOS/waitify-api/wiki) · [Signaler un bug](https://github.com/StevenYAMBOS/waitify-api/issues) · [Nouvelle fonctionnalité](https://github.com/StevenYAMBOS/waitify-api/issues)
-
-</div>
-
 ## À propos
 
 Waitify est un SaaS français de gestion de files d'attente virtuelles par QR code. La solution permet aux commerçants de digitaliser leurs files d'attente et aux clients d'attendre sans contrainte physique.
@@ -51,11 +31,3 @@ Le client scanne le QR Code du commerce puis est redirigé vers un formulaire we
 - Timeout : passage automatique, SMS "tour manqué"
 - Recalcul automatique des positions restantes
 - Notification clients suivants (temps réduit)
-
-### Facturation automatique
-
-- Calcul mensuel basé sur la consommation SMS
-- 19€/mois incluant 1000 SMS
-- 0.03€ par SMS supplémentaire
-- Génération facture via Stripe
-- Suspension automatique en cas d'impayé
